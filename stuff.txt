@@ -1,0 +1,102 @@
+ class Song:
+     """Class to represent a song"""
+     title: str
+     artist: str
+     album: str
+     length: str
+     track_number: int
+     disc: int
+     side: str
+     composer: str
+     year: int
+     genre: str
+     rating: int
+
+     def __init__(self,
+                  title,
+                  artist,
+                  album=None,
+                  length=None,
+                  track_number=None,
+                  disc=None,
+                  side=None,
+                  composer=None,
+                  year=None,
+                  genre=None,
+                  rating=None,
+                  ):
+         self.title = title
+         self.artist = artist
+         self.length = length
+         self.composer = composer
+         self.track_number = track_number
+         self.disc = disc
+         self.side = side
+         self.album = album
+         self.year = year
+         self.genre = genre
+         self.rating = rating
+
+
+
+
+ def str_match(str1: str, str2: str) -> bool:
+     """
+     simple match on strings input
+     """
+     return str1.casefold() == str2.casefold()
+
+
+ 
+  Getters 
+ 
+ @app.get("/songs")
+ async def get_all_songs():
+     return SONGS
+
+
+ @app.get("/search/title")
+ async def search_songs_by_title(title: str):
+     songs_matched = []
+     for song in SONGS:
+         if str_match(song["title"], title):
+             songs_matched.append(song)
+     return songs_matched
+
+
+ @app.get("/search/artist")
+ async def search_songs_by_artist(artist: str):
+     songs_matched = []
+     for song in SONGS:
+         if str_match(song["artist"], artist):
+             songs_matched.append(song)
+     return songs_matched
+
+
+ @app.get("/search/rating")
+ async def search_songs_by_rating(rating: int = 5):
+     songs_matched = []
+     for song in SONGS:
+         if song["rating"] == rating:
+             songs_matched.append(song)
+     return songs_matched
+
+
+ @app.post("/create_song")
+ async def create_song(new_song=Body()):
+     SONGS.append(new_song)
+
+
+ @app.put("/update_rating")
+ async def update_rating(title: str, artist: str, new_rating: int):
+     for song in SONGS:
+         if str_match(song["title"], title) and str_match(song["artist"], artist):
+             song["rating"] = new_rating
+
+
+ @app.delete("/delete_song")
+ async def delete_song(title: str, artist: str):
+     for song in SONGS:
+         if str_match(song["title"], title) and str_match(song["artist"], artist):
+             SONGS.remove(song)
+             break
